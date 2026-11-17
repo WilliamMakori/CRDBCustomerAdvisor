@@ -16,26 +16,45 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ currentProfile, onSave, saving }: ProfileFormProps) {
+
     const [employmentStatus, setEmploymentStatus] = useState(
+
         currentProfile?.employmentStatus || '');
+
     const [monthlyIncomeRange, setMonthlyIncomeRange] = useState(
+
         currentProfile?.monthlyIncomeRange || '');
+
     const [riskAppetite, setRiskAppetite] = useState(
+
         currentProfile?.riskAppetite || '');
+
     const [investmentHorizon, setInvestmentHorizon] = useState(
+
         currentProfile?.investmentHorizon || '');
+
     const [availableCapital, setAvailableCapital] = useState(
+
         currentProfile?.availableCapital?.toString() || '');
+
     const [investmentGoals, setInvestmentGoals] = useState<string[]>(
+
         currentProfile?.investmentGoals || []);
+
     const [existingProducts, setExistingProducts] = useState<string[]>(
+
         currentProfile?.existingProducts || []);
 
     const toggleItem = (list: string[], item: string, setter: (v: string[]) => void) => {
+
         if (list.includes(item)) {
+
             setter(list.filter(i => i !== item));
+
         } else {
+
             setter([...list, item]);
+
         }
     };
 

@@ -23,57 +23,57 @@ public class CustomerProfileRepository {
         Map<String, AttributeValue> item = new HashMap<>();
 
         item.put("customerId", AttributeValue.builder()
-            .s(profile.getCustomerId()).build());
+                .s(profile.getCustomerId()).build());
         item.put("fullName", AttributeValue.builder()
-            .s(profile.getFullName()).build());
+                .s(profile.getFullName()).build());
         item.put("email", AttributeValue.builder()
-            .s(profile.getEmail()).build());
+                .s(profile.getEmail()).build());
         item.put("age", AttributeValue.builder()
-            .n(String.valueOf(profile.getAge())).build());
+                .n(String.valueOf(profile.getAge())).build());
         item.put("createdAt", AttributeValue.builder()
-            .s(profile.getCreatedAt()).build());
+                .s(profile.getCreatedAt()).build());
         item.put("updatedAt", AttributeValue.builder()
-            .s(profile.getUpdatedAt()).build());
+                .s(profile.getUpdatedAt()).build());
 
         if (profile.getEmploymentStatus() != null) {
             item.put("employmentStatus", AttributeValue.builder()
-                .s(profile.getEmploymentStatus()).build());
+                    .s(profile.getEmploymentStatus()).build());
         }
 
         if (profile.getMonthlyIncomeRange() != null) {
             item.put("monthlyIncomeRange", AttributeValue.builder()
-                .s(profile.getMonthlyIncomeRange()).build());
+                    .s(profile.getMonthlyIncomeRange()).build());
         }
 
         if (profile.getRiskAppetite() != null) {
             item.put("riskAppetite", AttributeValue.builder()
-                .s(profile.getRiskAppetite()).build());
+                    .s(profile.getRiskAppetite()).build());
         }
 
         if (profile.getInvestmentHorizon() != null) {
             item.put("investmentHorizon", AttributeValue.builder()
-                .s(profile.getInvestmentHorizon()).build());
+                    .s(profile.getInvestmentHorizon()).build());
         }
 
         if (profile.getAvailableCapital() > 0) {
             item.put("availableCapital", AttributeValue.builder()
-                .n(String.valueOf(profile.getAvailableCapital())).build());
+                    .n(String.valueOf(profile.getAvailableCapital())).build());
         }
 
         if (profile.getInvestmentGoals() != null && !profile.getInvestmentGoals().isEmpty()) {
             item.put("investmentGoals", AttributeValue.builder()
-                .ss(profile.getInvestmentGoals()).build());
+                    .ss(profile.getInvestmentGoals()).build());
         }
 
         if (profile.getExistingProducts() != null && !profile.getExistingProducts().isEmpty()) {
             item.put("existingProducts", AttributeValue.builder()
-                .ss(profile.getExistingProducts()).build());
+                    .ss(profile.getExistingProducts()).build());
         }
 
         PutItemRequest request = PutItemRequest.builder()
-            .tableName(TABLE_NAME)
-            .item(item)
-            .build();
+                .tableName(TABLE_NAME)
+                .item(item)
+                .build();
 
         dynamoDbClient.putItem(request);
     }
@@ -82,12 +82,12 @@ public class CustomerProfileRepository {
     public CustomerProfile findById(String customerId) {
         Map<String, AttributeValue> key = new HashMap<>();
         key.put("customerId", AttributeValue.builder()
-            .s(customerId).build());
+                .s(customerId).build());
 
         GetItemRequest request = GetItemRequest.builder()
-            .tableName(TABLE_NAME)
-            .key(key)
-            .build();
+                .tableName(TABLE_NAME)
+                .key(key)
+                .build();
 
         GetItemResponse response = dynamoDbClient.getItem(request);
 
@@ -123,20 +123,17 @@ public class CustomerProfileRepository {
 
         if (item.containsKey("availableCapital")) {
             profile.setAvailableCapital(
-                Double.parseDouble(item.get("availableCapital").n())
-            );
+                    Double.parseDouble(item.get("availableCapital").n()));
         }
 
         if (item.containsKey("investmentGoals")) {
             profile.setInvestmentGoals(
-                new ArrayList<>(item.get("investmentGoals").ss())
-            );
+                    new ArrayList<>(item.get("investmentGoals").ss()));
         }
 
         if (item.containsKey("existingProducts")) {
             profile.setExistingProducts(
-                new ArrayList<>(item.get("existingProducts").ss())
-            );
+                    new ArrayList<>(item.get("existingProducts").ss()));
         }
 
         return profile;
@@ -146,12 +143,12 @@ public class CustomerProfileRepository {
     public void delete(String customerId) {
         Map<String, AttributeValue> key = new HashMap<>();
         key.put("customerId", AttributeValue.builder()
-            .s(customerId).build());
+                .s(customerId).build());
 
         DeleteItemRequest request = DeleteItemRequest.builder()
-            .tableName(TABLE_NAME)
-            .key(key)
-            .build();
+                .tableName(TABLE_NAME)
+                .key(key)
+                .build();
 
         dynamoDbClient.deleteItem(request);
     }
