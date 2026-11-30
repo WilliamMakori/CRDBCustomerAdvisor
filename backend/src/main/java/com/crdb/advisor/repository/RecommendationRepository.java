@@ -24,13 +24,13 @@ public class RecommendationRepository {
         Map<String, AttributeValue> item = new HashMap<>();
 
         item.put("customerId", AttributeValue.builder()
-            .s(recommendation.getCustomerId()).build());
+                .s(recommendation.getCustomerId()).build());
         item.put("generatedAt", AttributeValue.builder()
-            .s(recommendation.getGeneratedAt()).build());
+                .s(recommendation.getGeneratedAt()).build());
         item.put("expiresAt", AttributeValue.builder()
-            .s(recommendation.getExpiresAt()).build());
+                .s(recommendation.getExpiresAt()).build());
         item.put("modelUsed", AttributeValue.builder()
-            .s(recommendation.getModelUsed()).build());
+                .s(recommendation.getModelUsed()).build());
 
         // Convert each RecommendedProduct into a DynamoDB map
         List<AttributeValue> productList = new ArrayList<>();
@@ -38,34 +38,34 @@ public class RecommendationRepository {
             Map<String, AttributeValue> productMap = new HashMap<>();
 
             productMap.put("productName", AttributeValue.builder()
-                .s(product.getProductName()).build());
+                    .s(product.getProductName()).build());
             productMap.put("category", AttributeValue.builder()
-                .s(product.getCategory()).build());
+                    .s(product.getCategory()).build());
             productMap.put("reason", AttributeValue.builder()
-                .s(product.getReason()).build());
+                    .s(product.getReason()).build());
             productMap.put("confidenceScore", AttributeValue.builder()
-                .n(String.valueOf(product.getConfidenceScore())).build());
+                    .n(String.valueOf(product.getConfidenceScore())).build());
 
             if (product.getEligibilityNote() != null) {
                 productMap.put("eligibilityNote", AttributeValue.builder()
-                    .s(product.getEligibilityNote()).build());
+                        .s(product.getEligibilityNote()).build());
             }
 
             if (product.getActionToTake() != null) {
                 productMap.put("actionToTake", AttributeValue.builder()
-                    .s(product.getActionToTake()).build());
+                        .s(product.getActionToTake()).build());
             }
 
             productList.add(AttributeValue.builder().m(productMap).build());
         }
 
         item.put("products", AttributeValue.builder()
-            .l(productList).build());
+                .l(productList).build());
 
         PutItemRequest request = PutItemRequest.builder()
-            .tableName(TABLE_NAME)
-            .item(item)
-            .build();
+                .tableName(TABLE_NAME)
+                .item(item)
+                .build();
 
         dynamoDbClient.putItem(request);
     }
@@ -73,14 +73,13 @@ public class RecommendationRepository {
     // Get the latest recommendation for a customer
     public ProductRecommendation findLatestByCustomerId(String customerId) {
         QueryRequest request = QueryRequest.builder()
-            .tableName(TABLE_NAME)
-            .keyConditionExpression("customerId = :cid")
-            .expressionAttributeValues(Map.of(
-                ":cid", AttributeValue.builder().s(customerId).build()
-            ))
-            .scanIndexForward(false)
-            .limit(1)
-            .build();
+                .tableName(TABLE_NAME)
+                .keyConditionExpression("customerId = :cid")
+                .expressionAttributeValues(Map.of(
+                        ":cid", AttributeValue.builder().s(customerId).build()))
+                .scanIndexForward(false)
+                .limit(1)
+                .build();
 
         QueryResponse response = dynamoDbClient.query(request);
 
@@ -97,16 +96,19 @@ public class RecommendationRepository {
 
         // Convert DynamoDB maps back into RecommendedProduct objects
         List<RecommendedProduct> products = new ArrayList<>();
+
         for (AttributeValue av : item.get("products").l()) {
+
             Map<String, AttributeValue> productMap = av.m();
+
             RecommendedProduct product = new RecommendedProduct();
 
             product.setProductName(productMap.get("productName").s());
             product.setCategory(productMap.get("category").s());
             product.setReason(productMap.get("reason").s());
+
             product.setConfidenceScore(
-                Double.parseDouble(productMap.get("confidenceScore").n())
-            );
+                    Double.parseDouble(productMap.get("confidenceScore").n()));
 
             if (productMap.containsKey("eligibilityNote")) {
                 product.setEligibilityNote(productMap.get("eligibilityNote").s());
@@ -134,24 +136,24 @@ public class RecommendationRepository {
     }
 
     // Delete all recommendations for a customer
-public void deleteByCustomerId(String customerId) {
-    // Find the latest recommendation
-    ProductRecommendation latest = findLatestByCustomerId(customerId);
-    if (latest == null) {
-        return;
+    public void deleteByCustomerId(String customerId) {
+        // Find the latest recommendation
+        ProductRecommendation latest = findLatestByCustomerId(customerId);
+        if (latest == null) {
+            return;
+        }
+
+        Map<String, AttributeValue> key = new HashMap<>();
+        key.put("customerId", AttributeValue.builder()
+                .s(customerId).build());
+        key.put("generatedAt", AttributeValue.builder()
+                .s(latest.getGeneratedAt()).build());
+
+        DeleteItemRequest request = DeleteItemRequest.builder()
+                .tableName(TABLE_NAME)
+                .key(key)
+                .build();
+
+        dynamoDbClient.deleteItem(request);
     }
-
-    Map<String, AttributeValue> key = new HashMap<>();
-    key.put("customerId", AttributeValue.builder()
-        .s(customerId).build());
-    key.put("generatedAt", AttributeValue.builder()
-        .s(latest.getGeneratedAt()).build());
-
-    DeleteItemRequest request = DeleteItemRequest.builder()
-        .tableName(TABLE_NAME)
-        .key(key)
-        .build();
-
-    dynamoDbClient.deleteItem(request);
-}
 }

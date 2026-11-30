@@ -23,7 +23,12 @@ public class RecommendationService {
         this.customerProfileRepository = customerProfileRepository;
     }
 
+    // checks for recommendations in the repository using the customerId
     public ProductRecommendation getRecommendations(String customerId) throws Exception {
+
+        // if a fresh recommendation exists, return the recommendation, since it will be
+        // cached and stays in memory
+        // this is done in constant time
         if (recommendationRepository.hasFreshRecommendation(customerId)) {
             return recommendationRepository.findLatestByCustomerId(customerId);
         }
@@ -35,15 +40,15 @@ public class RecommendationService {
 
         if (!isProfileComplete(profile)) {
             throw new Exception("Customer profile is incomplete. " +
-                "Please fill in employment status, income range, " +
-                "risk appetite and investment goals before requesting recommendations.");
+                    "Please fill in employment status, income range, " +
+                    "risk appetite and investment goals before requesting recommendations.");
         }
 
         List<RecommendedProduct> products = geminiService
-            .generateRecommendations(profile);
+                .generateRecommendations(profile);
 
         ProductRecommendation recommendation = ProductRecommendation
-            .createNew(customerId, products);
+                .createNew(customerId, products);
         recommendationRepository.save(recommendation);
 
         return recommendation;
@@ -75,17 +80,16 @@ public class RecommendationService {
 
         existing.setUpdatedAt(java.time.Instant.now().toString());
         customerProfileRepository.save(existing);
-        
 
-// Delete cached recommendations so fresh ones are generated
-// next time the customer requests them
-recommendationRepository.deleteByCustomerId(customerId);
+        // Delete cached recommendations so fresh ones are generated
+        // next time the customer requests them
+        recommendationRepository.deleteByCustomerId(customerId);
     }
 
     public CustomerProfile createCustomer(
             String customerId, String fullName, String email, int age) {
         CustomerProfile profile = CustomerProfile.createNew(
-            customerId, fullName, email, age);
+                customerId, fullName, email, age);
         customerProfileRepository.save(profile);
         return profile;
     }
@@ -100,9 +104,9 @@ recommendationRepository.deleteByCustomerId(customerId);
 
     private boolean isProfileComplete(CustomerProfile profile) {
         return profile.getEmploymentStatus() != null
-            && profile.getMonthlyIncomeRange() != null
-            && profile.getRiskAppetite() != null
-            && profile.getInvestmentGoals() != null
-            && !profile.getInvestmentGoals().isEmpty();
+                && profile.getMonthlyIncomeRange() != null
+                && profile.getRiskAppetite() != null
+                && profile.getInvestmentGoals() != null
+                && !profile.getInvestmentGoals().isEmpty();
     }
 }
